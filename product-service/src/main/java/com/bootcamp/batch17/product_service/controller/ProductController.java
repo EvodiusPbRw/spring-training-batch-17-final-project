@@ -1,13 +1,12 @@
 package com.bootcamp.batch17.product_service.controller;
 
 import com.bootcamp.batch17.product_service.domain.dto.response.BaseResponse;
+import com.bootcamp.batch17.product_service.domain.dto.response.ResFeignPokemonDetailDto;
 import com.bootcamp.batch17.product_service.domain.dto.response.ResSyncPokemonDataDto;
 import com.bootcamp.batch17.product_service.service.ProductService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/products")
@@ -15,9 +14,22 @@ import org.springframework.web.bind.annotation.RestController;
 public class ProductController {
     private final ProductService productService;
 
-    @PutMapping("/sync")
+    @PutMapping("/pokemon/sync")
     public ResponseEntity<BaseResponse<ResSyncPokemonDataDto>> syncPokemonData() {
         BaseResponse<ResSyncPokemonDataDto> response = BaseResponse.ok(productService.createPokemonDataByThirdPartyComputableFuture());
         return ResponseEntity.ok(response);
+    }
+
+    @PutMapping("/pokemon/async")
+    public ResponseEntity<BaseResponse<Object>> asyncPokemonData() {
+        productService.createPokemonDataByThirdPartyAsync();
+        return ResponseEntity.ok(BaseResponse.ok(null));
+    }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<BaseResponse<ResFeignPokemonDetailDto>> getProductById(
+        @PathVariable("id") String id
+    ){
+        return ResponseEntity.ok(BaseResponse.ok(productService.findById(id)));
     }
 }

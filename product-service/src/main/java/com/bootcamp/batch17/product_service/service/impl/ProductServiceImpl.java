@@ -1,7 +1,9 @@
 package com.bootcamp.batch17.product_service.service.impl;
 
+import com.bootcamp.batch17.product_service.domain.dto.response.ResFeignPokemonDetailDto;
 import com.bootcamp.batch17.product_service.domain.dto.response.ResSyncPokemonDataDto;
 import com.bootcamp.batch17.product_service.domain.entity.PokemonCard;
+import com.bootcamp.batch17.product_service.domain.projection.PokemonSimpleProjection;
 import com.bootcamp.batch17.product_service.exception.DataNotFoundException;
 import com.bootcamp.batch17.product_service.repository.PokemonCardRepository;
 import com.bootcamp.batch17.product_service.rest.PokemonClient;
@@ -77,12 +79,16 @@ public class ProductServiceImpl implements ProductService {
                 .thenRun(() -> log.info("Done! {} all cards success to proceed!", allCards.size()))
                 .join();
 
-        ResSyncPokemonDataDto resSyncPokemonDataDto = new ResSyncPokemonDataDto();
-        resSyncPokemonDataDto.setTotalDataSync(allCards.size());
-        resSyncPokemonDataDto.setTotalSuccess(totalSuccess.get());
-        resSyncPokemonDataDto.setTotalFailed(totalFailed.get());
+        return entityToResponseSyncPokemon(allCards.size(), totalSuccess.get(), totalFailed.get());
+    }
 
-        return resSyncPokemonDataDto;
+    @Override
+    public ResFeignPokemonDetailDto findById(String id) {
+        PokemonSimpleProjection result = pokemonCardRepository.findByIdProjection(id).orElseThrow(
+            () -> new DataNotFoundException("Data not found")
+        );
+
+        return entityToSimpleReadResponse(result);
     }
 
     private PokemonCard mapToEntity(JsonNode node) {
@@ -92,5 +98,23 @@ public class ProductServiceImpl implements ProductService {
         card.setRarity(node.path("rarity").asText("Common"));
         card.setRawData(node);
         return card;
+    }
+
+    private ResFeignPokemonDetailDto entityToSimpleReadResponse(PokemonSimpleProjection entity){
+        ResFeignPokemonDetailDto response = new ResFeignPokemonDetailDto();
+        response.setId(entity.getId());
+        response.setName(entity.getName());
+        response.setRarity(entity.getRarity());
+
+        return response;
+    }
+
+    private ResSyncPokemonDataDto entityToResponseSyncPokemon(Integer size, Integer totalSuccess, Integer totalFailed){
+        ResSyncPokemonDataDto resSyncPokemonDataDto = new ResSyncPokemonDataDto();
+        resSyncPokemonDataDto.setTotalDataSync(size);
+        resSyncPokemonDataDto.setTotalSuccess(totalSuccess);
+        resSyncPokemonDataDto.setTotalFailed(totalFailed);
+
+        return resSyncPokemonDataDto;
     }
 }

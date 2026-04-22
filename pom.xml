@@ -1,0 +1,5 @@
+<modules>
+    <module>bom-service</module>
+    <module>product-service</module>
+    <module>registry-service</module>
+</modules>

@@ -14,4 +14,13 @@ spring:
         format_sql: true
     database-platform: org.hibernate.dialect.PostgreSQLDialect
 server:
-  port: 9141
+  port: 9142
+  servlet:
+    context-path: /product
+
+eureka:
+  instance:
+    prefer-ip-address: true
+  client:
+    service-url:
+      defaultZone: http://localhost:9140/eureka/

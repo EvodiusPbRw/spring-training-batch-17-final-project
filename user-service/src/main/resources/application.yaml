@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: user-service
+
+  # konfigurasi database
+  datasource:
+    # jdbc:nama_db://host:port/nama_schema
+    url: jdbc:postgresql://localhost:5436/training_db
+    username: admin
+    password: admin
+
+  # JPA (Java Persistence API) & Hibernate: penghubung antara Object Java dan Tabel Database
+  jpa:
+    hibernate:
+      # ddl-auto: Mengatur perilaku pembuatan tabel otomatis
+      # 'update': Spring akan otomatis buat/ubah tabel sesuai entity Java tanpa hapus data
+      ddl-auto: update
+
+    # Menampilkan query SQL yang dijalankan Spring di console/terminal
+    show-sql: true
+
+    properties:
+      hibernate:
+        # Membuat tampilan SQL di console jadi rapi dan mudah dibaca (tidak satu baris)
+        format_sql: true
+
+    # Memberitahu Hibernate "dialek" SQL mana yang digunakan (PostgreSQL)
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:9140/eureka/
+
+server:
+  servlet:
+    context-path: /user
+  port: 9141
+
+jwt:
+  secret: 404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
+  expiration: 86400000  # 24 jam dalam milliseconds (24 * 60 * 60 * 1000)

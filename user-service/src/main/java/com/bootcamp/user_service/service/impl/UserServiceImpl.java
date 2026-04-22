@@ -1,0 +1,109 @@
+package com.bootcamp.user_service.service.impl;
+
+import com.bootcamp.user_service.dto.request.ReqCreateUserDto;
+import com.bootcamp.user_service.dto.request.ReqLoginDto;
+import com.bootcamp.user_service.dto.request.ReqUpdateUserFirstNameDto;
+import com.bootcamp.user_service.dto.response.BaseResponse;
+import com.bootcamp.user_service.dto.response.ResCreateUserDto;
+import com.bootcamp.user_service.dto.response.ResLoginDto;
+import com.bootcamp.user_service.entity.UserEntity;
+import com.bootcamp.user_service.exception.BadRequestException;
+import com.bootcamp.user_service.exception.DataNotFoundException;
+import com.bootcamp.user_service.exception.UnauthorizedException;
+import com.bootcamp.user_service.repository.UserRepository;
+import com.bootcamp.user_service.service.UserService;
+import com.bootcamp.user_service.util.JwtUtil;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Service;
+
+import java.util.List;
+
+@Service
+@Slf4j
+public class UserServiceImpl implements UserService {
+    private final UserRepository userRepository;
+    private final JwtUtil jwtUtil;
+
+    public UserServiceImpl(UserRepository userRepository, JwtUtil jwtUtil) {
+        this.userRepository = userRepository;
+        this.jwtUtil = jwtUtil;
+    }
+
+    @Override
+    public UserEntity createUser(ReqCreateUserDto request) {
+        if (userRepository.existsByEmail(request.getEmail())){
+            throw new BadRequestException("Email sudah terdaftar");
+        }
+        UserEntity user = new UserEntity();
+        user.setFirstName(request.getFirstName());
+        user.setLastName(request.getLastName());
+        user.setEmail(request.getEmail());
+        user.setPhoneNumber(request.getPhoneNumber());
+        user.setPassword(request.getPassword());
+        return userRepository.save(user);
+    }
+
+    @Override
+    public ResCreateUserDto getUserById(Long id) {
+        UserEntity user = userRepository.findById(id).orElseThrow(
+                () -> new DataNotFoundException("User tidak ditemukan")
+        );
+        return new ResCreateUserDto(
+                user.getFirstName() + " " + user.getLastName()
+        );
+    }
+
+    @Override
+    public List<ResCreateUserDto> getByFirstName(String firstName) {
+        List<UserEntity> users = userRepository.findALlByFirstNameJPQL(firstName);
+        List<ResCreateUserDto> listResponse = users.stream().map(  it ->
+                new ResCreateUserDto(
+                        it.getFirstName() + " " + it.getLastName()
+                )
+        ).toList();
+        return listResponse;
+    }
+
+    @Override
+    public void deleteById(Long id) {
+        userRepository.findById(id).orElseThrow(
+                () -> new DataNotFoundException("User tidak ditemukan")
+        );
+
+        userRepository.deleteById(id);
+    }
+
+    @Override
+    public BaseResponse<ResCreateUserDto> updateById(Long id, ReqUpdateUserFirstNameDto request) {
+        UserEntity user = userRepository.findById(id).orElseThrow(
+                () -> new DataNotFoundException("Iser todal ditemukan")
+        );
+
+        user.setFirstName(request.getFirstName());
+        userRepository.save(user);
+
+        BaseResponse<ResCreateUserDto> response = new BaseResponse<ResCreateUserDto>();
+        response.setData(new ResCreateUserDto(
+                String.format("%s %s", user.getFirstName(), user.getLastName())
+        ));
+
+        return response;
+    }
+
+    @Override
+    public ResLoginDto loginUser(ReqLoginDto req) {
+        UserEntity user = userRepository.findByEmail(req.getEmail())
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        if (!user.getPassword().equals(req.getPassword())) {
+            throw new UnauthorizedException("Email atau password salah");
+        }
+
+        String token = jwtUtil.generateToken(user.getEmail(), user.getId());
+        return ResLoginDto.builder()
+                .email(user.getEmail())
+                .token(token)
+                .build();
+    }
+}
