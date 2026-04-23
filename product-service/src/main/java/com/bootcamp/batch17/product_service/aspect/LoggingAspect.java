@@ -109,10 +109,11 @@ public class LoggingAspect {
 
     @AfterThrowing(pointcut = "execution(* com.bootcamp.batch17.product_service.service.*.*(..))", throwing = "ex")
     public void logServiceException(JoinPoint joinPoint, Exception ex) {
+        String className = joinPoint.getSignature().getDeclaringType().getSimpleName();
         String methodName = joinPoint.getSignature().getName();
         Object[] args = joinPoint.getArgs();
 
-        log.error("Service error -> Method {} failed with args: {} | Message: {}",
-                methodName, args, ex.getMessage());
+        log.error("Service error -> Method {}.{} failed with args: {} | Message: {}",
+                className, methodName, args, ex.getMessage());
     }
 }

@@ -1,0 +1,21 @@
+spring:
+  application:
+    name: gateway-service
+server:
+  port: 8762
+  servlet:
+    context-path: /gateway
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+  instance:
+    prefer-ip-address: true      # Pakai IP address untuk registrasi
+    preferIpAddress: true
+
+#kenapa pakai IP address?
+#Agar service discovery bekerja di local development (hostname sering tidak bisa di-resolve)
+
+jwt:
+  secret: 404E635266556A586E3272357538782F413F4428472B4B6250645367566B5970
+  expiration: 86400000  # 24 jam dalam milliseconds (24 * 60 * 60 * 1000)
