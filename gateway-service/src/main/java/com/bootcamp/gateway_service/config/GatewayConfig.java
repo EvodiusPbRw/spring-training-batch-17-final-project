@@ -21,16 +21,16 @@ public class GatewayConfig {
                         })
                         .uri("lb://user-service")
                 )
-                .route("pokemon-service", r -> r
-                        .path("/gateway/pokemon-service/**")
+                .route("product-service", r -> r
+                        .path("/gateway/product-service/**")
                         .filters(f -> {
                             f.rewritePath(
-                                    "/gateway/pokemon-service/(?<segment>.*)",
-                                    "/pokemon-service/${segment}"
+                                    "/gateway/product-service/(?<segment>.*)",
+                                    "/product-service/${segment}"
                             );
                             return f;
                         })
-                        .uri("lb://pokemon-service")
+                        .uri("lb://product-service")
                 )
                 .build();
     }

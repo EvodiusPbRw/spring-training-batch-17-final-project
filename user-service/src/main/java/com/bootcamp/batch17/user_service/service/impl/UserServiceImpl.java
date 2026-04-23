@@ -5,6 +5,7 @@ import com.bootcamp.batch17.user_service.dto.request.ReqLoginDto;
 import com.bootcamp.batch17.user_service.dto.request.ReqUpdateUserFirstNameDto;
 import com.bootcamp.batch17.user_service.dto.response.BaseResponse;
 import com.bootcamp.batch17.user_service.dto.response.ResCreateUserDto;
+import com.bootcamp.batch17.user_service.dto.response.ResDetailUserDto;
 import com.bootcamp.batch17.user_service.dto.response.ResLoginDto;
 import com.bootcamp.batch17.user_service.entity.UserEntity;
 import com.bootcamp.batch17.user_service.exception.BadRequestException;
@@ -13,6 +14,8 @@ import com.bootcamp.batch17.user_service.exception.UnauthorizedException;
 import com.bootcamp.batch17.user_service.repository.UserRepository;
 import com.bootcamp.batch17.user_service.service.UserService;
 import com.bootcamp.batch17.user_service.util.JwtUtil;
+import jakarta.servlet.http.HttpServletRequest;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
@@ -20,14 +23,11 @@ import java.util.List;
 
 @Service
 @Slf4j
+@RequiredArgsConstructor
 public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
     private final JwtUtil jwtUtil;
-
-    public UserServiceImpl(UserRepository userRepository, JwtUtil jwtUtil) {
-        this.userRepository = userRepository;
-        this.jwtUtil = jwtUtil;
-    }
+    private final HttpServletRequest httpServletRequest;
 
     @Override
     public UserEntity createUser(ReqCreateUserDto request) {
@@ -103,6 +103,22 @@ public class UserServiceImpl implements UserService {
         return ResLoginDto.builder()
                 .email(user.getEmail())
                 .token(token)
+                .build();
+    }
+
+    @Override
+    public ResDetailUserDto detailUser() {
+        Long userId = Long.parseLong(
+                httpServletRequest.getHeader("X-User-Id")
+        );
+        UserEntity user = userRepository.findById(userId).orElseThrow(
+                () -> new DataNotFoundException("User not found")
+        );
+        return ResDetailUserDto.builder()
+                .email(user.getEmail())
+                .firstName(user.getFirstName())
+                .lastName(user.getLastName())
+                .phoneNumber(user.getPhoneNumber())
                 .build();
     }
 }

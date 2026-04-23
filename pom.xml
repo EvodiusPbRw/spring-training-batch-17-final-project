@@ -2,4 +2,5 @@
     <module>bom-service</module>
     <module>product-service</module>
     <module>registry-service</module>
+    <module>gateway-service</module>
 </modules>

@@ -1,17 +1,31 @@
 spring:
   application:
     name: gateway-service
+  main:
+    web-application-type: reactive
 server:
-  port: 8762
+  port: 9139
   servlet:
     context-path: /gateway
 eureka:
   client:
     service-url:
-      defaultZone: http://localhost:8761/eureka/
+      defaultZone: http://localhost:9140/eureka/
   instance:
     prefer-ip-address: true      # Pakai IP address untuk registrasi
     preferIpAddress: true
+
+management:
+  endpoints:
+    web:
+      base-path: /gateway/actuator
+      exposure:
+        include: prometheus, health, info
+  endpoint:
+    prometheus:
+      enabled: true
+    health:
+      show-details: always
 
 #kenapa pakai IP address?
 #Agar service discovery bekerja di local development (hostname sering tidak bisa di-resolve)

@@ -16,7 +16,7 @@ spring:
 server:
   port: 9142
   servlet:
-    context-path: /product
+    context-path: /product-service
 
 eureka:
   instance:

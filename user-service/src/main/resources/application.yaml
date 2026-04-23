@@ -28,13 +28,15 @@ spring:
     database-platform: org.hibernate.dialect.PostgreSQLDialect
 
 eureka:
+  instance:
+    prefer-ip-address: true
   client:
     service-url:
       defaultZone: http://localhost:9140/eureka/
 
 server:
   servlet:
-    context-path: /user
+    context-path: /user-service
   port: 9141
 
 jwt:

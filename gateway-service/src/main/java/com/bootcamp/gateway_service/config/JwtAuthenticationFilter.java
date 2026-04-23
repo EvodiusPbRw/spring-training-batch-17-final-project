@@ -1,5 +1,6 @@
 package com.bootcamp.gateway_service.config;
 
+import com.bootcamp.gateway_service.dto.common.ConstantVariable;
 import com.bootcamp.gateway_service.dto.response.BaseResponse;
 import com.bootcamp.gateway_service.util.JwtUtil;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -23,7 +24,9 @@ import org.springframework.web.server.WebFilter;
 import org.springframework.web.server.WebFilterChain;
 import reactor.core.publisher.Mono;
 
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 
 @Component
 @Slf4j
@@ -86,8 +89,8 @@ public class JwtAuthenticationFilter implements WebFilter {
     }
 
     private boolean isPublicEndpoint(String path) {
-        return path.contains("/api/auth/login")
-                || path.contains("/api/auth/register");
+        return ConstantVariable.PUBLIC_ENDPOINT_JWT.stream()
+                .anyMatch(path::contains);
     }
 
     private Mono<Void> unauthorizedResponse(ServerWebExchange exchange, String message) {

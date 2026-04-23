@@ -12,8 +12,11 @@ import java.util.UUID;
 @AllArgsConstructor
 @Builder
 public class BaseResponse<T> {
+    @Builder.Default
     private UUID reqId = UUID.randomUUID();
+    @Builder.Default
     private String status = "T";
+    @Builder.Default
     private String message = "Success";
     private T data;
 

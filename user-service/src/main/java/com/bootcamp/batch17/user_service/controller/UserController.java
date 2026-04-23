@@ -3,6 +3,7 @@ package com.bootcamp.batch17.user_service.controller;
 import com.bootcamp.batch17.user_service.dto.request.ReqUpdateUserFirstNameDto;
 import com.bootcamp.batch17.user_service.dto.response.BaseResponse;
 import com.bootcamp.batch17.user_service.dto.response.ResCreateUserDto;
+import com.bootcamp.batch17.user_service.dto.response.ResDetailUserDto;
 import com.bootcamp.batch17.user_service.service.UserService;
 import org.hibernate.mapping.Any;
 import org.springframework.http.ResponseEntity;
@@ -51,10 +52,17 @@ public class UserController {
 
     @PutMapping("/{id}")
     public ResponseEntity<BaseResponse<ResCreateUserDto>> updateById(
-        @PathVariable Long id,
-        @RequestBody ReqUpdateUserFirstNameDto request
+            @PathVariable Long id,
+            @RequestBody ReqUpdateUserFirstNameDto request
     ){
         BaseResponse<ResCreateUserDto> response = userService.updateById(id, request);
         return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/detail")
+    public ResponseEntity<BaseResponse<ResDetailUserDto>> detailUser(){
+        return ResponseEntity.ok(
+                BaseResponse.success(userService.detailUser())
+        );
     }
 }

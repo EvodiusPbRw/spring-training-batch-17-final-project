@@ -25,7 +25,7 @@ public class AuthController {
     private final UserService userService;
 
     // Register (password disimpan plain text atau sederhana)
-    @PostMapping
+    @PostMapping("/register")
     public ResponseEntity<BaseResponse<ResCreateUserDto>> createUser(
             @Valid @RequestBody ReqCreateUserDto request
     ) {

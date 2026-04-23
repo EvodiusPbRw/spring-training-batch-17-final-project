@@ -1,6 +1,6 @@
 package com.bootcamp.gateway_service.config;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
@@ -10,10 +10,9 @@ import org.springframework.security.web.server.SecurityWebFilterChain;
 
 @Configuration
 @EnableWebFluxSecurity
+@RequiredArgsConstructor
 public class SecurityConfig {
-
-    @Autowired
-    private JwtAuthenticationFilter jwtAuthenticationFilter;
+    private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
     @Bean
     public SecurityWebFilterChain securityWebFilterChain(ServerHttpSecurity http) {
@@ -34,6 +33,7 @@ public class SecurityConfig {
                 .authorizeExchange(exchanges -> exchanges
                         // public endpoint
                         .pathMatchers(
+                                "/gateway/actuator/**",
                                 "/gateway/user-service/api/auth/login",
                                 "/gateway/user-service/api/auth/register"
                         ).permitAll()
