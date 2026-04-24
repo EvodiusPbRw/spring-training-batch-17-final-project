@@ -41,7 +41,7 @@ public class JwtUtil {
     // Extract userId
     public Long extractUserId(String token) {
         Claims claims = parseClaims(token);
-        Object userId = claims.get("userId");
+        Object userId = claims.get("idUser");
 
         if (userId instanceof Integer) {
             return ((Integer) userId).longValue();

@@ -5,6 +5,7 @@ import com.bootcamp.gateway_service.dto.response.BaseResponse;
 import com.bootcamp.gateway_service.util.JwtUtil;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang.SerializationUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
@@ -99,13 +100,14 @@ public class JwtAuthenticationFilter implements WebFilter {
         response.getHeaders().setContentType(MediaType.APPLICATION_JSON);
 
         // Buat BaseResponse untuk error
-        BaseResponse<Void> errorResponse = BaseResponse.<Void>builder()
-                .status("F")
-                .message(message)
-                .build();
+//        BaseResponse<Void> errorResponse = BaseResponse.<Void>builder()
+//                .status("F")
+//                .message(message)
+//                .build();
+
 
         try{
-            String json = mapper.writeValueAsString(errorResponse);
+            String json = mapper.writeValueAsString(BaseResponse.error(message, null));
             DataBuffer buffer = response.bufferFactory().wrap(json.getBytes());
             return response.writeWith(Mono.just(buffer));
         } catch (Exception e){
