@@ -1,0 +1,8 @@
+spring:
+  application:
+    name: scheduler-service
+
+scheduler:
+  test:
+    enabled: false
+    cron: "*/10 * * * * *"
