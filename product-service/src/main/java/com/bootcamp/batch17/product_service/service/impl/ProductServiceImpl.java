@@ -1,6 +1,7 @@
 package com.bootcamp.batch17.product_service.service.impl;
 
-import com.bootcamp.batch17.product_service.domain.dto.response.ResFeignPokemonDetailDto;
+import com.bootcamp.batch17.product_service.domain.constant.RedisConstant;
+import com.bootcamp.batch17.product_service.domain.dto.response.ResReadPokemonDto;
 import com.bootcamp.batch17.product_service.domain.dto.response.ResSyncPokemonDataDto;
 import com.bootcamp.batch17.product_service.domain.entity.PokemonCard;
 import com.bootcamp.batch17.product_service.domain.projection.PokemonSimpleProjection;
@@ -12,6 +13,8 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.google.common.collect.Lists;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
@@ -20,7 +23,6 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicInteger;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -32,11 +34,12 @@ public class ProductServiceImpl implements ProductService {
 
     @Async
     @Override
+    @CacheEvict(value = "pokemonList", allEntries = true)
     public void createPokemonDataByThirdPartyAsync() {
         JsonNode response = pokemonClient.searchCards(null);
         JsonNode cardList = response.get("data");
 
-        if (cardList == null && !cardList.isArray())
+        if (cardList == null || !cardList.isArray())
             return;
 
         List<PokemonCard> cards = new ArrayList<>();
@@ -73,7 +76,7 @@ public class ProductServiceImpl implements ProductService {
                     }catch (Exception e){
                         totalFailed.addAndGet(batch.size());
                     }
-                }, pokemonTaskExecutor)).collect(Collectors.toList());
+                }, pokemonTaskExecutor)).toList();
 
         CompletableFuture.allOf(futures.toArray(new CompletableFuture[0]))
                 .thenRun(() -> log.info("Done! {} all cards success to proceed!", allCards.size()))
@@ -83,12 +86,20 @@ public class ProductServiceImpl implements ProductService {
     }
 
     @Override
-    public ResFeignPokemonDetailDto findById(String id) {
-        PokemonSimpleProjection result = pokemonCardRepository.findByIdProjection(id).orElseThrow(
-            () -> new DataNotFoundException("Data not found")
-        );
+    @Cacheable(value = RedisConstant.POKEMON_LIST, key = "#root.methodName")
+    public List<ResReadPokemonDto> findAll() {
+        return pokemonCardRepository.findAllWithSimpleProjection()
+                .stream()
+                .map(this::entityToSimpleReadResponse)
+                .toList();
+    }
 
-        return entityToSimpleReadResponse(result);
+    @Override
+    @Cacheable(value = RedisConstant.POKEMON_DETAIL, key = "#p0")
+    public ResReadPokemonDto findById(String id) {
+        return pokemonCardRepository.findByIdSimpleProjection(id)
+                .map(this::entityToSimpleReadResponse)
+                .orElseThrow(() -> new DataNotFoundException("Data not found"));
     }
 
     private PokemonCard mapToEntity(JsonNode node) {
@@ -100,8 +111,8 @@ public class ProductServiceImpl implements ProductService {
         return card;
     }
 
-    private ResFeignPokemonDetailDto entityToSimpleReadResponse(PokemonSimpleProjection entity){
-        ResFeignPokemonDetailDto response = new ResFeignPokemonDetailDto();
+    private ResReadPokemonDto entityToSimpleReadResponse(PokemonSimpleProjection entity){
+        ResReadPokemonDto response = new ResReadPokemonDto();
         response.setId(entity.getId());
         response.setName(entity.getName());
         response.setRarity(entity.getRarity());

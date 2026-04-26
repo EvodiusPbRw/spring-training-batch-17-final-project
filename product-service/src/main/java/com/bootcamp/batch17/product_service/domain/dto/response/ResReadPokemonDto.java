@@ -7,7 +7,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class ResFeignPokemonDetailDto {
+public class ResReadPokemonDto {
     private String id;
     private String name;
     private String rarity;

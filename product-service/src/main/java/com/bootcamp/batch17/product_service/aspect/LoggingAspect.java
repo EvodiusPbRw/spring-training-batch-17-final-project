@@ -49,12 +49,12 @@ public class LoggingAspect {
 
             log.info("Outgoing response -> [{}] Success in {}ms", response.getStatus(), duration);
 
-            if (result instanceof ResponseEntity<?> responseEntity) {
+            /*if (result instanceof ResponseEntity<?> responseEntity) {
                 Object body = responseEntity.getBody();
 
                 String responseBodyJson = objectMapper.writeValueAsString(body);
                 log.info("Response Body (Data Only): {}", responseBodyJson);
-            }
+            }*/
 
             return result;
         } catch (Exception e) {

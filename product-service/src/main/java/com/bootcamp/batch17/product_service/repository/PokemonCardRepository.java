@@ -13,7 +13,12 @@ import java.util.Optional;
 @Repository
 public interface PokemonCardRepository extends JpaRepository<PokemonCard, String> {
     @Query("""
-        SELECT p.name as name, p.rarity as rarity FROM PokemonCard p WHERE p.id = :id
+        SELECT p.id as id, p.name as name, p.rarity as rarity FROM PokemonCard p WHERE p.id = :id
     """)
-    Optional<PokemonSimpleProjection> findByIdProjection(@Param("id") String id);
+    Optional<PokemonSimpleProjection> findByIdSimpleProjection(@Param("id") String id);
+
+    @Query("""
+        SELECT p.id as id, p.name as name, p.rarity as rarity FROM PokemonCard p
+    """)
+    List<PokemonSimpleProjection> findAllWithSimpleProjection();
 }
