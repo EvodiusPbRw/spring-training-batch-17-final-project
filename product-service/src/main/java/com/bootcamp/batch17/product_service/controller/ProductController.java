@@ -1,12 +1,14 @@
 package com.bootcamp.batch17.product_service.controller;
 
 import com.bootcamp.batch17.product_service.domain.dto.response.BaseResponse;
-import com.bootcamp.batch17.product_service.domain.dto.response.ResFeignPokemonDetailDto;
+import com.bootcamp.batch17.product_service.domain.dto.response.ResReadPokemonDto;
 import com.bootcamp.batch17.product_service.domain.dto.response.ResSyncPokemonDataDto;
 import com.bootcamp.batch17.product_service.service.ProductService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/products")
@@ -27,9 +29,14 @@ public class ProductController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<BaseResponse<ResFeignPokemonDetailDto>> getProductById(
+    public ResponseEntity<BaseResponse<ResReadPokemonDto>> getProductById(
         @PathVariable("id") String id
     ){
         return ResponseEntity.ok(BaseResponse.ok(productService.findById(id)));
+    }
+
+    @GetMapping
+    public ResponseEntity<BaseResponse<List<ResReadPokemonDto>>> getAllProduct(){
+        return ResponseEntity.ok(BaseResponse.ok(productService.findAll()));
     }
 }
