@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Chat Service Test - Session ID</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Sora:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.6.1/sockjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+    <style>
+        :root {
+            --bg: #0d0f14;
+            --surface: #151820;
+            --surface2: #1c2030;
+            --border: #262c3d;
+            --accent: #4f8ef7;
+            --accent-dim: #1e3a6e;
+            --green: #3dd68c;
+            --red: #f7655a;
+            --yellow: #f5c542;
+            --text: #e2e8f7;
+            --text-muted: #5a6480;
+            --text-dim: #8a95b0;
+            --font-mono: 'JetBrains Mono', monospace;
+            --font-body: 'Sora', sans-serif;
+            --radius: 10px;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font-body);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 700px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .header h1 {
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+        }
+        .header h1 span {
+            color: var(--accent);
+        }
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 12px;
+            font-family: var(--font-mono);
+            color: var(--text-muted);
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 5px 12px;
+            border-radius: 20px;
+        }
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            background: var(--text-muted);
+            transition: background 0.3s;
+        }
+        .status-dot.connected { background: var(--green); box-shadow: 0 0 6px var(--green); }
+        .status-dot.error { background: var(--red); }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 16px;
+        }
+
+        .card-label {
+            font-size: 11px;
+            font-family: var(--font-mono);
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+
+        .session-row {
+            display: flex;
+            gap: 8px;
+            flex-direction: column;
+        }
+        .session-row input {
+            flex: 1;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 14px;
+            color: var(--text);
+            font-family: var(--font-mono);
+            font-size: 12px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .session-row input:focus { border-color: var(--accent); }
+        .session-row input::placeholder { color: var(--text-muted); }
+        
+        .info-hint {
+            background: var(--surface2);
+            border-radius: 8px;
+            padding: 8px 12px;
+            font-family: var(--font-mono);
+            font-size: 11px;
+            color: var(--text-muted);
+            border-left: 3px solid var(--accent);
+        }
+
+        .btn {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 8px;
+            font-family: var(--font-body);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s, transform 0.1s;
+            white-space: nowrap;
+        }
+        .btn:active { transform: scale(0.97); }
+        .btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+        .btn-primary { background: var(--accent); color: #fff; }
+        .btn-danger  { background: var(--red); color: #fff; }
+        .btn-ghost   { background: var(--surface2); color: var(--text-dim); border: 1px solid var(--border); }
+        .btn-success { background: var(--green); color: #0d0f14; }
+
+        .action-row {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .messages {
+            height: 340px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding: 4px 2px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border) transparent;
+        }
+
+        .msg {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            animation: fadeUp 0.2s ease;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(6px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .msg-bubble {
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 13.5px;
+            line-height: 1.5;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            max-width: 90%;
+        }
+        .msg-bubble.system {
+            background: transparent;
+            border: 1px dashed var(--border);
+            color: var(--text-muted);
+            font-family: var(--font-mono);
+            font-size: 11px;
+            align-self: center;
+            text-align: center;
+            max-width: 100%;
+        }
+        .msg-bubble.join  { border-color: var(--green); color: var(--green); }
+        .msg-bubble.leave { border-color: var(--red);   color: var(--red); }
+        .msg-bubble.error { border-color: var(--red);   color: var(--red); background: #2a1212; }
+
+        .msg-meta {
+            font-size: 11px;
+            font-family: var(--font-mono);
+            color: var(--text-muted);
+            padding-left: 4px;
+        }
+        .msg-sender { color: var(--accent); }
+
+        .send-row {
+            display: flex;
+            gap: 8px;
+        }
+        .send-row input {
+            flex: 1;
+            background: var(--surface2);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 14px;
+            color: var(--text);
+            font-family: var(--font-body);
+            font-size: 13px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .send-row input:focus { border-color: var(--accent); }
+        .send-row input::placeholder { color: var(--text-muted); }
+        .send-row input:disabled { opacity: 0.4; }
+
+        .empty-state {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: 12px;
+            font-family: var(--font-mono);
+        }
+        
+        .session-info {
+            font-family: var(--font-mono);
+            font-size: 11px;
+            background: var(--bg);
+            padding: 8px;
+            border-radius: 6px;
+            margin-top: 8px;
+            word-break: break-all;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <div class="header">
+        <h1>chat<span>-service</span> tester</h1>
+        <div class="status-badge">
+            <div class="status-dot" id="statusDot"></div>
+            <span id="statusText">disconnected</span>
+        </div>
+    </div>
+
+    <!-- Session ID & Connection -->
+    <div class="card">
+        <div class="card-label">Session Authentication</div>
+        <div class="session-row">
+            <input type="text" id="sessionId" placeholder="Masukkan sessionId dari response login..." />
+            <div class="info-hint">
+                📌 sessionId dikirim sebagai STOMP header <strong>X-Session-Id</strong><br>
+                Backend akan membaca dari frame header, bukan dari Authorization
+            </div>
+        </div>
+        <div class="action-row">
+            <button class="btn btn-primary" id="connectBtn" onclick="connect()">Connect</button>
+            <button class="btn btn-danger"  id="disconnectBtn" onclick="disconnect()" disabled>Disconnect</button>
+            <button class="btn btn-ghost"   id="joinBtn" onclick="addUser()" disabled>Join Chat</button>
+        </div>
+    </div>
+
+    <!-- Messages -->
+    <div class="card" style="flex:1">
+        <div class="card-label">Messages</div>
+        <div class="messages" id="messages">
+            <div class="empty-state" id="emptyState">// Belum ada pesan</div>
+        </div>
+    </div>
+
+    <!-- Send -->
+    <div class="card">
+        <div class="card-label">Send Message</div>
+        <div class="send-row">
+            <input type="text" id="messageInput" placeholder="Ketik pesan..." disabled
+                   onkeydown="if(event.key==='Enter') sendMessage()" />
+            <button class="btn btn-primary" id="sendBtn" onclick="sendMessage()" disabled>Send</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    var stompClient = null;
+    var currentSessionId = null;
+
+    // ─── Connection ───────────────────────────────────────────────
+
+    function connect() {
+        const sessionId = document.getElementById('sessionId').value.trim();
+        if (!sessionId) { showSystemMsg('Session ID tidak boleh kosong', 'error'); return; }
+        
+        currentSessionId = sessionId;
+        setStatus('connecting', 'connecting...');
+
+        // URL WebSocket (tanpa query param)
+        const socket = new SockJS('http://localhost:9144/chat-service/ws');
+        stompClient = Stomp.over(socket);
+        stompClient.debug = null;
+
+        // Kirim sessionId sebagai STOMP header (bukan Authorization)
+        const headers = { 
+            'X-Session-Id': sessionId
+        };
+
+        stompClient.connect(headers, onConnected, onError);
+    }
+
+    function onConnected(frame) {
+        setConnected(true);
+        setStatus('connected', 'connected');
+        showSystemMsg(`WebSocket connected with session: ${currentSessionId}`, 'join');
+
+        // Subscribe ke topic public
+        stompClient.subscribe('/topic/public', onMessageReceived);
+        
+        // Optional: kirim event bahwa user sudah connect (bisa auto join)
+        console.log('Connected, ready to join chat');
+    }
+
+    function onError(error) {
+        setConnected(false);
+        setStatus('error', 'error');
+        showSystemMsg('Connection error: ' + error, 'error');
+        console.error('STOMP error:', error);
+    }
+
+    function disconnect() {
+        if (stompClient) {
+            stompClient.disconnect();
+        }
+        setConnected(false);
+        setStatus('', 'disconnected');
+        showSystemMsg('Disconnected', 'leave');
+        currentSessionId = null;
+    }
+
+    // ─── STOMP Actions ────────────────────────────────────────────
+    // Backend akan baca sessionId dari STOMP header (X-Session-Id)
+    // lalu ambil userId dari Redis berdasarkan sessionId tersebut
+
+    function addUser() {
+        if (!stompClient || !stompClient.connected) {
+            showSystemMsg('Not connected', 'error');
+            return;
+        }
+        
+        // Kirim JOIN message, backend akan extract userId dari sessionId di header
+        const payload = { type: 'JOIN' };
+        
+        // Optional: tambahkan header per message (tapi lebih baik di connect sudah)
+        stompClient.send('/app/chat.addUser', {}, JSON.stringify(payload));
+        showSystemMsg('Sending JOIN request...', '');
+    }
+
+    function sendMessage() {
+        const input = document.getElementById('messageInput');
+        const content = input.value.trim();
+        if (!content || !stompClient || !stompClient.connected) return;
+
+        const payload = {
+            type: 'CHAT',
+            content: content
+        };
+
+        stompClient.send('/app/chat.sendMessage', {}, JSON.stringify(payload));
+        input.value = '';
+    }
+
+    // ─── Message Rendering ────────────────────────────────────────
+
+    function onMessageReceived(response) {
+        try {
+            const msg = JSON.parse(response.body);
+            console.log('Message received:', msg);
+
+            if (msg.type === 'JOIN') {
+                showSystemMsg(`${msg.sender || 'Someone'} joined the chat`, 'join');
+            } else if (msg.type === 'LEAVE') {
+                showSystemMsg(`${msg.sender || 'Someone'} left the chat`, 'leave');
+            } else if (msg.type === 'CHAT') {
+                showChatMsg(msg.sender, msg.content);
+            } else {
+                showSystemMsg(JSON.stringify(msg), '');
+            }
+        } catch(e) {
+            console.error('Failed to parse message:', e);
+            showSystemMsg('Received: ' + response.body, '');
+        }
+    }
+
+    function showChatMsg(sender, content) {
+        hideEmpty();
+        const container = document.getElementById('messages');
+        const time = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+        const el = document.createElement('div');
+        el.className = 'msg';
+        el.innerHTML = `
+            <div class="msg-meta"><span class="msg-sender">${escHtml(sender || 'unknown')}</span> · ${time}</div>
+            <div class="msg-bubble">${escHtml(content)}</div>
+        `;
+        container.appendChild(el);
+        container.scrollTop = container.scrollHeight;
+    }
+
+    function showSystemMsg(text, type) {
+        hideEmpty();
+        const container = document.getElementById('messages');
+        const el = document.createElement('div');
+        el.className = 'msg';
+        el.innerHTML = `<div class="msg-bubble system ${type}">${escHtml(text)}</div>`;
+        container.appendChild(el);
+        container.scrollTop = container.scrollHeight;
+    }
+
+    // ─── UI Helpers ───────────────────────────────────────────────
+
+    function setConnected(connected) {
+        document.getElementById('connectBtn').disabled    = connected;
+        document.getElementById('disconnectBtn').disabled = !connected;
+        document.getElementById('joinBtn').disabled       = !connected;
+        document.getElementById('sendBtn').disabled       = !connected;
+        document.getElementById('messageInput').disabled  = !connected;
+    }
+
+    function setStatus(type, text) {
+        const dot  = document.getElementById('statusDot');
+        const span = document.getElementById('statusText');
+        dot.className  = 'status-dot' + (type ? ' ' + type : '');
+        span.textContent = text;
+    }
+
+    function hideEmpty() {
+        const el = document.getElementById('emptyState');
+        if (el) el.remove();
+    }
+
+    function escHtml(str) {
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;');
+    }
+</script>
+</body>
+</html>

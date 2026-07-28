@@ -7,6 +7,11 @@ import org.springframework.security.config.annotation.web.reactive.EnableWebFlux
 import org.springframework.security.config.web.server.SecurityWebFiltersOrder;
 import org.springframework.security.config.web.server.ServerHttpSecurity;
 import org.springframework.security.web.server.SecurityWebFilterChain;
+import org.springframework.web.cors.CorsConfiguration;
+import org.springframework.web.cors.reactive.CorsConfigurationSource;
+import org.springframework.web.cors.reactive.UrlBasedCorsConfigurationSource;
+
+import java.util.List;
 
 @Configuration
 @EnableWebFluxSecurity
@@ -28,6 +33,7 @@ public class SecurityConfig {
 
                 // Nonaktifkan logout default (kelola sendiri)
                 .logout(ServerHttpSecurity.LogoutSpec::disable)
+                .cors(cors -> cors.configurationSource(corsConfigurationSource()))
 
                 // Konfigurasi endpoint authorization
                 .authorizeExchange(exchanges -> exchanges
@@ -37,6 +43,8 @@ public class SecurityConfig {
                                 "/gateway/user-service/api/auth/login",
                                 "/gateway/user-service/api/auth/register"
                         ).permitAll()
+
+                        .pathMatchers("/gateway/chat-service/ws/**").permitAll()
 
 //                        // kalo mau set end point yang butuh token
 //                        .pathMatchers(
@@ -51,5 +59,43 @@ public class SecurityConfig {
                 .addFilterBefore(jwtAuthenticationFilter, SecurityWebFiltersOrder.AUTHENTICATION)
 
                 .build();
+    }
+
+    @Bean
+    public CorsConfigurationSource corsConfigurationSource() {
+        CorsConfiguration config = new CorsConfiguration();
+
+        // Allowed origins — ganti sesuai frontend kamu
+        config.setAllowedOriginPatterns(List.of(
+                "http://localhost:*"
+        ));
+
+        // Allowed HTTP methods
+        config.setAllowedMethods(List.of(
+                "GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"
+        ));
+
+        // Allowed headers — termasuk Authorization untuk JWT
+        config.setAllowedHeaders(List.of(
+                "Authorization",
+                "Content-Type",
+                "Accept",
+                "Origin",
+                "X-Requested-With"
+        ));
+
+        config.setExposedHeaders(List.of(
+                "Authorization"
+        ));
+
+        // Izinkan credentials (cookie/auth header)
+        config.setAllowCredentials(true);
+
+        // Cache preflight response selama 1 jam
+        config.setMaxAge(3600L);
+
+        UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
+        source.registerCorsConfiguration("/**", config);
+        return source;
     }
 }

@@ -32,6 +32,33 @@ public class GatewayConfig {
                         })
                         .uri("lb://product-service")
                 )
+                .route("sse-service", r -> r
+                        .path("/gateway/sse-service/**")
+                        .filters(f -> {
+                            f.rewritePath(
+                                    "/gateway/sse-service/(?<segment>.*)",
+                                    "/sse-service/${segment}"
+                            );
+                            return f;
+                        })
+                        .uri("lb://sse-service")
+                )
+                .route("chat-service-ws-sockjs", r -> r
+                        .path("/gateway/chat-service/ws/**")
+                        .filters(f -> f
+                                .rewritePath("/gateway/chat-service/(?<segment>.*)", "/chat-service/${segment}")
+                                .preserveHostHeader()
+                        )
+                        .uri("lb:ws://chat-service")
+                )
+                .route("chat-service-ws-native", r -> r
+                        .path("/gateway/chat-service/ws-native/**")
+                        .filters(f -> f
+                                .rewritePath("/gateway/chat-service/(?<segment>.*)", "/chat-service/${segment}")
+                                .preserveHostHeader()
+                        )
+                        .uri("lb:ws://chat-service")
+                )
                 .build();
     }
 }

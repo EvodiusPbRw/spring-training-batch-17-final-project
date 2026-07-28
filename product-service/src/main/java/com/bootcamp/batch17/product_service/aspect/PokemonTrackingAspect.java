@@ -25,9 +25,7 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 @RequiredArgsConstructor
 @Order(1)
 public class PokemonTrackingAspect {
-    private final RedisKeyHelper redisKeyHelper;
     private final KafkaProducer<ProductViewMessage> kafkaProducer;
-    private final RedisTemplate<String, Object> redisTemplate;
 
     @AfterReturning(
         pointcut = "execution(* com.bootcamp.batch17.product_service.service.impl.ProductServiceImpl.findById(..))",
@@ -49,6 +47,7 @@ public class PokemonTrackingAspect {
             ProductViewMessage message = new ProductViewMessage(
                 userId,
                 pokemon.getId(),
+                pokemon.getName(),
                 DateHelper.now()
             );
 

@@ -1,0 +1,18 @@
+spring:
+  application:
+    name: sse-service
+
+server:
+  servlet:
+    context-path: /sse-service
+  port: 9143
+
+kafka:
+  bootstrap-servers: localhost:9092
+
+eureka:
+  instance:
+    prefer-ip-address: true
+  client:
+    service-url:
+      defaultZone: http://localhost:9140/eureka/
