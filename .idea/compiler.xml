@@ -7,21 +7,29 @@
         <sourceOutputDir name="target/generated-sources/annotations" />
         <sourceTestOutputDir name="target/generated-test-sources/test-annotations" />
         <outputRelativeToContentRoot value="true" />
-        <module name="product-service" />
-        <module name="user-service" />
+        <module name="scheduler-service" />
         <module name="registry-service" />
         <module name="gateway-service" />
+        <module name="product-service" />
+        <module name="chat-service" />
+        <module name="user-service" />
+        <module name="sse-service" />
       </profile>
     </annotationProcessing>
     <bytecodeTargetLevel>
       <module name="pokemon-parent" target="1.5" />
+      <module name="websocket-service" target="21" />
     </bytecodeTargetLevel>
   </component>
   <component name="JavacSettings">
     <option name="ADDITIONAL_OPTIONS_OVERRIDE">
+      <module name="chat-service" options="" />
       <module name="gateway-service" options="" />
       <module name="product-service" options="" />
+      <module name="scheduler-service" options="-parameters" />
+      <module name="sse-service" options="" />
       <module name="user-service" options="" />
+      <module name="websocket-service" options="-parameters" />
     </option>
   </component>
 </project>

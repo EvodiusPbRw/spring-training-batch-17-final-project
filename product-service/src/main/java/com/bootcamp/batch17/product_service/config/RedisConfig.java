@@ -13,7 +13,6 @@ import org.springframework.boot.autoconfigure.cache.RedisCacheManagerBuilderCust
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.redis.cache.RedisCacheConfiguration;
-import org.springframework.data.redis.connection.RedisPassword;
 import org.springframework.data.redis.connection.RedisStandaloneConfiguration;
 import org.springframework.data.redis.connection.jedis.JedisClientConfiguration;
 import org.springframework.data.redis.connection.jedis.JedisConnectionFactory;
@@ -27,15 +26,8 @@ import java.util.List;
 @Slf4j
 @Configuration
 public class RedisConfig {
-
     @Value("${spring.cache.host:localhost}")
     private String redisHost;
-
-    @Value("${spring.cache.username}")
-    private String redisUsername;
-
-    @Value("${spring.cache.password}")
-    private String redisPassword;
 
     @Value("${spring.cache.port:6379}")
     private int redisPort;
@@ -52,23 +44,15 @@ public class RedisConfig {
     @Bean
     public RedissonClient redissonClient() {
         Config config = new Config();
-        var serverConfig = config.useSingleServer()
+        config.useSingleServer()
                 .setAddress("redis://" + redisHost + ":" + redisPort);
 
-        if (isCredential) {
-            serverConfig.setPassword(redisPassword)
-                    .setUsername(redisUsername);
-        }
         return Redisson.create(config);
     }
 
     @Bean
     public JedisConnectionFactory connectionFactory() {
         RedisStandaloneConfiguration conf = new RedisStandaloneConfiguration(redisHost, redisPort);
-        if (isCredential) {
-            conf.setUsername(redisUsername);
-            conf.setPassword(RedisPassword.of(redisPassword));
-        }
 
         JedisPoolConfig poolConfig = new JedisPoolConfig();
         poolConfig.setMaxTotal(100);
@@ -88,28 +72,31 @@ public class RedisConfig {
 
     @Bean
     public RedisCacheManagerBuilderCustomizer redisCacheManagerBuilderCustomizer(
-        ObjectMapper redisObjectMapper
+            ObjectMapper redisObjectMapper
     ) {
         return builder -> {
+            // Konfigurasi default buat semua cache
             RedisCacheConfiguration defaultConfig = RedisCacheConfiguration.defaultCacheConfig()
                     .entryTtl(Duration.ofMinutes(defaultTimeToLiveMinutes))
                     .computePrefixWith(cacheName -> cachePrefix + ":" + cacheName + ":")
                     .disableCachingNullValues();
 
             builder
+                    // Daftarin serializer khusus buat List Pokemon
                     .withCacheConfiguration(
-                        RedisConstant.POKEMON_LIST,
-                        createListCacheConfig(
-                            defaultConfig, redisObjectMapper, defaultTimeToLiveMinutes,
-                            ResReadPokemonDto.class
-                        )
+                            RedisConstant.POKEMON_LIST,
+                            createListCacheConfig(
+                                    defaultConfig, redisObjectMapper, defaultTimeToLiveMinutes,
+                                    ResReadPokemonDto.class
+                            )
                     )
+                    // Daftarin serializer khusus buat Detail Pokemon (Single Object)
                     .withCacheConfiguration(
-                        RedisConstant.POKEMON_DETAIL,
-                        createCacheConfig(
-                            defaultConfig, redisObjectMapper, defaultTimeToLiveMinutes,
-                            ResReadPokemonDto.class
-                        )
+                            RedisConstant.POKEMON_DETAIL,
+                            createCacheConfig(
+                                    defaultConfig, redisObjectMapper, defaultTimeToLiveMinutes,
+                                    ResReadPokemonDto.class
+                            )
                     );
 
         };
@@ -151,8 +138,8 @@ public class RedisConfig {
     public RedisTemplate<String, Object> redisTemplate(JedisConnectionFactory connectionFactory) {
         RedisTemplate<String, Object> template = new RedisTemplate<>();
         template.setConnectionFactory(connectionFactory);
-        template.setKeySerializer(new StringRedisSerializer());
-        template.setValueSerializer(new GenericJackson2JsonRedisSerializer());
+        template.setKeySerializer(new StringRedisSerializer()); // Key gak pake kutip
+        template.setValueSerializer(new GenericJackson2JsonRedisSerializer()); // Value jadi JSON
         return template;
     }
 }

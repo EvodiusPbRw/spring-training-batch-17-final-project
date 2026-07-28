@@ -1,0 +1,56 @@
+HELP.md
+.gradle
+build/
+!gradle/wrapper/gradle-wrapper.jar
+!**/src/main/**/build/
+!**/src/test/**/build/
+
+### STS ###
+.apt_generated
+.classpath
+.factorypath
+.project
+.settings
+.springBeans
+.sts4-cache
+bin/
+!**/src/main/**/bin/
+!**/src/test/**/bin/
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+out/
+!**/src/main/**/out/
+!**/src/test/**/out/
+
+### NetBeans ###
+/nbproject/private/
+/nbbuild/
+/dist/
+/nbdist/
+/.nb-gradle/
+
+### VS Code ###
+.vscode/
+/target/classes/static/app.js
+/target/classes/application.yaml
+/target/classes/com/bootcamp/batch17/chat_service/ChatApplication.class
+/target/classes/com/bootcamp/batch17/chat_service/presentation/websocket/controller/ChatController.class
+/target/classes/com/bootcamp/batch17/chat_service/presentation/websocket/dto/ChatMessage$ChatMessageBuilder.class
+/target/classes/com/bootcamp/batch17/chat_service/presentation/websocket/dto/ChatMessage.class
+/target/classes/com/bootcamp/batch17/chat_service/usecase/ChatMessageService.class
+/target/classes/static/index.html
+/target/classes/static/css/main.css
+/target/classes/static/js/main.js
+/target/classes/com/bootcamp/batch17/chat_service/domain/message/MessageType.class
+/target/classes/com/bootcamp/batch17/chat_service/configuration/redis/RedisConfig.class
+/target/classes/com/bootcamp/batch17/chat_service/domain/constant/RedisConstant.class
+/target/classes/com/bootcamp/batch17/chat_service/utils/RedisKeyHelper.class
+/target/classes/com/bootcamp/batch17/chat_service/domain/message/RedisSessionMessage.class
+/target/classes/com/bootcamp/batch17/chat_service/presentation/websocket/interceptor/WebSocketAuthInterceptor.class
+/target/classes/com/bootcamp/batch17/chat_service/presentation/websocket/configuration/WebSocketConfig$1.class
+/target/classes/com/bootcamp/batch17/chat_service/presentation/websocket/configuration/WebSocketConfig.class
+/target/classes/com/bootcamp/batch17/chat_service/presentation/websocket/listener/WebSocketEventListener.class

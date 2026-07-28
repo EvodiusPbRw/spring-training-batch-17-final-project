@@ -8,4 +8,5 @@ import lombok.Data;
 public class ResLoginDto {
     private String token;
     private String email;
+    private String sessionId;
 }

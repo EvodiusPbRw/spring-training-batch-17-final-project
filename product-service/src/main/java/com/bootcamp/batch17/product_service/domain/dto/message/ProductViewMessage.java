@@ -10,5 +10,6 @@ import lombok.NoArgsConstructor;
 public class ProductViewMessage {
     private Integer userId;
     private String pokemonId;
+    private String pokemonName;
     private String viewedAt;
 }
